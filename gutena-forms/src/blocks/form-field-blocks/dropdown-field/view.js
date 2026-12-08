@@ -5,6 +5,8 @@
 
 const ATTR_ROOT = 'data-gf-dropdown-custom';
 const ATTR_INIT = 'data-gf-dropdown-initialized';
+/** Fired on `.gf-dropdown-custom` when native `<option>` order changes (e.g. quiz shuffle). */
+const OPTIONS_SHUFFLED_EVENT = 'gutena-forms:options-shuffled';
 
 function dispatchSyncedEvents( nativeSelect ) {
 	nativeSelect.dispatchEvent( new Event( 'input', { bubbles: true } ) );
@@ -154,6 +156,11 @@ function initDropdownField( wrap ) {
 		close();
 		trigger.focus();
 	};
+
+	wrap.addEventListener( OPTIONS_SHUFFLED_EVENT, () => {
+		rebuildOptions();
+		syncUIFromNative();
+	} );
 
 	rebuildOptions();
 	syncUIFromNative();

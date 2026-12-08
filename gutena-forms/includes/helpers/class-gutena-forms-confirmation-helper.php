@@ -48,7 +48,7 @@ if ( ! class_exists( 'Gutena_Forms_Confirmation_Helper' ) ) :
 			$message = __( 'Your form submitted successfully!', 'gutena-forms' );
 
 			return sprintf(
-				'<div class="gutena-forms-success-banner gutena-forms-success-banner--stacked"><img src="%1$s" alt="%2$s" class="form-message-icon" width="16" height="16" /><p class="gutena-forms-success-text">%3$s</p></div>',
+				'<div class="gutena-forms-success-banner"><img src="%1$s" alt="%2$s" class="form-message-icon" width="16" height="16" /><p class="gutena-forms-success-text">%3$s</p></div>',
 				$icon_url,
 				esc_attr__( 'Success', 'gutena-forms' ),
 				esc_html( $message )
@@ -134,33 +134,44 @@ if ( ! class_exists( 'Gutena_Forms_Confirmation_Helper' ) ) :
 		 * @return bool
 		 */
 		private static function success_message_uses_stacked_layout( $html ) {
-			if ( false !== strpos( $html, '{icon}' ) ) {
-				return true;
+			if ( preg_match( '/<h[1-6][^>]*>/i', $html ) ) {
+				return false;
 			}
 
-			if ( preg_match( '/<p>\s*<img[^>]*form-message-icon[^>]*>\s*<\/p>/i', $html ) ) {
-				return true;
+			if ( ! preg_match_all( '/<p\b[^>]*>[\s\S]*?<\/p>/i', $html, $paragraph_matches ) ) {
+				return false;
 			}
 
-			return 1 < preg_match_all( '/<p\b/i', $html );
+			$text_paragraph_count = 0;
+
+			foreach ( $paragraph_matches[0] as $paragraph ) {
+				$text_only = preg_replace( '/<img[^>]*form-message-icon[^>]*\s*\/?>/i', '', $paragraph );
+				$text_only = wp_strip_all_tags( str_replace( array( '<br>', '<br/>', '<br />' ), ' ', $text_only ) );
+				$text_only = trim( (string) $text_only );
+
+				if ( '' !== $text_only ) {
+					++$text_paragraph_count;
+				}
+			}
+
+			return $text_paragraph_count > 1;
 		}
 
 		/**
-		 * Ensure a simple success banner uses the stacked layout modifier.
+		 * Remove stacked modifier when icon and message should share one row.
 		 *
 		 * @param string $html Banner HTML.
 		 * @return string
 		 */
-		private static function ensure_success_banner_stacked_class( $html ) {
-			if ( false !== strpos( $html, 'gutena-forms-success-banner--stacked' )
-				|| false !== strpos( $html, 'gutena-forms-success-banner--rich' ) ) {
+		private static function strip_inline_unfriendly_stacked_class( $html ) {
+			if ( self::success_message_uses_stacked_layout( $html ) ) {
 				return $html;
 			}
 
-			return str_replace(
-				'gutena-forms-success-banner"',
-				'gutena-forms-success-banner gutena-forms-success-banner--stacked"',
-				$html
+			return preg_replace(
+				'/\s*gutena-forms-success-banner--stacked\b/',
+				'',
+				(string) $html
 			);
 		}
 
@@ -171,8 +182,7 @@ if ( ! class_exists( 'Gutena_Forms_Confirmation_Helper' ) ) :
 		 * @return string
 		 */
 		public static function normalize_success_message_html( $html ) {
-			$raw_input = (string) $html;
-			$html      = self::sanitize_confirmation_html( $html );
+			$html = self::sanitize_confirmation_html( $html );
 
 			if ( '' === trim( $html ) ) {
 				return self::get_default_success_message_html();
@@ -180,13 +190,11 @@ if ( ! class_exists( 'Gutena_Forms_Confirmation_Helper' ) ) :
 
 			if ( false !== strpos( $html, 'gutena-forms-success-banner' ) ) {
 				$html = self::replace_success_icon_merge_tag( $html );
-				$html = self::ensure_success_banner_stacked_class( $html );
 
-				return $html;
+				return self::strip_inline_unfriendly_stacked_class( $html );
 			}
 
-			$had_icon_token = false !== strpos( $raw_input, '{icon}' );
-			$html           = self::replace_success_icon_merge_tag( $html );
+			$html = self::replace_success_icon_merge_tag( $html );
 
 			$inner = $html;
 
@@ -203,7 +211,7 @@ if ( ! class_exists( 'Gutena_Forms_Confirmation_Helper' ) ) :
 
 			$has_heading  = (bool) preg_match( '/<h[1-6][^>]*>/i', $inner );
 			$banner_class = 'gutena-forms-success-banner';
-			$uses_stacked = $had_icon_token || self::success_message_uses_stacked_layout( $inner );
+			$uses_stacked = self::success_message_uses_stacked_layout( $inner );
 
 			if ( $has_heading ) {
 				$banner_class .= ' gutena-forms-success-banner--rich';

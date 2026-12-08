@@ -74,6 +74,7 @@ $gf-en-table-header: #4b5563;
 		top: 50%;
 		transform: translate(-50%, -50%);
 		width: min(700px, calc(100% - 32px));
+		z-index: 1;
 	}
 
 	&__header {

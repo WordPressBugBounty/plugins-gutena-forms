@@ -16,7 +16,7 @@ const DEFAULT_BULK_ACTION_OPTIONS = [
 	{ label: __( 'Delete', 'gutena-forms' ), value: 'delete' },
 ];
 
-const GutenaFormsDatatable = ( { headers, data, handleBulkAction, tableChildren, customFilters, bulkActionOptions, name, emptyMessage } ) => {
+const GutenaFormsDatatable = ( { headers, data, handleBulkAction, tableChildren, customFilters, bulkActionOptions, name, emptyMessage, tourPlaceholderRow = null } ) => {
 	const [ numberOfRows, setNumberOfRows ] = useState( 10 );
 	const [ currentPage, setCurrentPage ] = useState( 1 );
 	const [ searchTerm, setSearchTerm ] = useState( '' );
@@ -292,6 +292,7 @@ const GutenaFormsDatatable = ( { headers, data, handleBulkAction, tableChildren,
 				data={ tableData }
 				name={ name }
 				emptyMessage={ emptyMessage }
+				tourPlaceholderRow={ tourPlaceholderRow }
 			>
 				{ {
 					header: {

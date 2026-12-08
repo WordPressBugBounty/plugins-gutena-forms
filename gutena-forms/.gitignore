@@ -1,0 +1,8 @@
+node_modules/
+output/
+.npm
+.eslintcache
+.env
+package-lock.json
+phpcs.xml
+test-data/

@@ -15,6 +15,20 @@ const HeaderClose = () => (
 		<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
 	</svg>
 );
+const getTourTargetForMenuSlug = ( slug ) => {
+	switch ( slug ) {
+		case '/dashboard':
+			return 'tab-dashboard';
+		case '/forms':
+			return 'tab-forms';
+		case '/entries':
+			return 'tab-entries';
+		case '/knowledge-base':
+			return 'tab-extras';
+		default:
+			return null;
+	}
+};
 
 const GutenaFormsHeader = ( { activeMenu, setActiveMenu } ) => {
 
@@ -84,9 +98,11 @@ const GutenaFormsHeader = ( { activeMenu, setActiveMenu } ) => {
 				</div>
 
 				{ ! loading && menus && (
-					<nav className={ `gutena-forms__header-menu${ menuOpen ? ' is-open' : '' }` }>
+					<nav className={ `gutena-forms__header-menu${ menuOpen ? ' is-open' : '' }` } data-tour="tab-bar">
 						<ul>
 							{ menus.map( ( menu, index ) => {
+								const tourTarget = getTourTargetForMenuSlug( menu.slug );
+
 								if ( menu.external ) {
 									return (
 										<li key={ index }>
@@ -104,7 +120,8 @@ const GutenaFormsHeader = ( { activeMenu, setActiveMenu } ) => {
 											<NavLink
 												to={ `settings${ menu.slug }` }
 												className={ gutenaFormsStrContains( menu.slug, activeMenu ) ? 'active' : '' }
-												onClick={ () => handleNavLinkClick( menu.slug ) }
+												onClick={ () => setActiveMenu( menu.slug ) }
+												{ ...( tourTarget ? { 'data-tour': tourTarget } : {} ) }
 											>
 												{ menu.title }
 											</NavLink>

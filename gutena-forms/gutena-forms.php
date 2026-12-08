@@ -4,7 +4,7 @@
  * Description:       Gutena Forms is the easiest way to create forms inside the WordPress block editor. Our plugin does not use jQuery and is lightweight, so you can rest assured that it won’t slow down your website. Instead, it allows you to quickly and easily create custom forms right inside the block editor.
  * Requires at least: 6.5
  * Requires PHP:      5.6
- * Version:           2.2.0
+ * Version:           2.3.0
  * Author:            Gutena Forms
  * Author URI:        https://gutenaforms.com
  * License:           GPL-2.0-or-later
@@ -202,6 +202,7 @@ if ( ! class_exists( 'Gutena_Forms' ) ) :
 
 			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/legacy-blocks.php';
 			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/class-form-block.php';
+			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/class-form-block-markup-migrator.php';
 			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/class-field-block.php';
 			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/class-form-field-block.php';
 			include_once GUTENA_FORMS_DIR_PATH . 'includes/blocks/class-existing-forms-block.php';

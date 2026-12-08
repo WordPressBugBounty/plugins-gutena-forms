@@ -359,74 +359,28 @@ document.addEventListener("DOMContentLoaded", function(){
 			} else {
 				handleLegacyConfirmationSuccess( gutena_forms );
 			}
+
+			if (
+				! isEmpty( response ) &&
+				'error' !== response.status
+			) {
+				// Notify add-ons (e.g. Gutena Forms Pro Quiz) of a successful
+				// submission so they can react to the response payload.
+				gutena_forms.dispatchEvent(
+					new CustomEvent( 'gutena-forms:submit-success', {
+						bubbles: true,
+						detail: { response },
+					} )
+				);
+			}
 		} )
 		.catch( () => {
 			submitButton.disabled = false;
 			submitBtnLink.innerHTML = submitBtnLinkHtml;
 			gutena_forms.classList.remove( 'form-progress' );
 
-			const confirmationConfig = getFormConfirmationConfig( gutena_forms );
-			if ( isFormConfirmationEnabled( confirmationConfig ) ) {
-				handleConfirmationError(
-					gutena_forms,
-					form_data,
-					confirmationConfig
-				);
-
-				gutena_forms.dispatchEvent(
-					new CustomEvent( 'gutena-forms-submit-success', {
-						bubbles: false,
-					} )
-				);
-
-				if (
-					hasClass(
-						gutena_forms,
-						'hide-form-after-submit'
-					) ||
-					gutena_forms.querySelector(
-						'[data-gutena-hide-form-after-submit]'
-					)
-				) {
-					gutena_forms.classList.add(
-						'hide-form-now'
-					);
-				}
-
-				//Check for redirection
-				if (
-					hasClass(
-						gutena_forms,
-						'after_submit_redirect_url'
-					)
-				) {
-					//get redirect_url
-					let redirect_url =
-						gutena_forms.querySelector(
-							'input[name="redirect_url"]'
-						);
-					//check if element is exist
-					if (
-						isEmpty( redirect_url ) ||
-						0 === redirect_url.length
-					) {
-						console.log( 'redirect_url not found' );
-					}
-
-					redirect_url = redirect_url.value;
-
-					if ( ! isEmpty( redirect_url ) ) {
-						//redirect to redirect_url
-						setTimeout( () => {
-							location.href = redirect_url;
-						}, 2000 );
-					} else {
-						console.log(
-							'redirect_url',
-							redirect_url
-						);
-					}
-				}
+			if ( typeof console !== 'undefined' && console.error ) {
+				console.error( 'Gutena Forms: form submission request failed.' );
 			}
 		} );
 	}

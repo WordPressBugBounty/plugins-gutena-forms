@@ -373,6 +373,45 @@ $gf-fc-danger: #d70404;
 		outline: none;
 		padding: 10px;
 
+		.gutena-forms-success-banner {
+			max-width: 100%;
+
+			&:not(.gutena-forms-success-banner--stacked):not(
+					.gutena-forms-success-banner--rich
+				) {
+				align-items: center;
+				display: flex;
+				flex-wrap: nowrap;
+				gap: 8px;
+
+				.form-message-icon {
+					flex-shrink: 0;
+				}
+
+				.gutena-forms-success-text {
+					flex: 1;
+					min-width: 0;
+				}
+			}
+		}
+
+		.gutena-forms-error-message {
+			align-items: center;
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 8px;
+			max-width: 100%;
+
+			.form-message-icon {
+				flex-shrink: 0;
+			}
+
+			.gutena-forms-error-text {
+				flex: 1;
+				min-width: 0;
+			}
+		}
+
 		&:empty::before {
 			color: $gf-fc-body;
 			content: attr(aria-label);

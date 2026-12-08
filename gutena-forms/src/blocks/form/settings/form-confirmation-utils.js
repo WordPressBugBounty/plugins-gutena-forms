@@ -148,36 +148,40 @@ const replaceSuccessIconMergeTag = ( html ) => {
 const successMessageUsesStackedLayout = ( html ) => {
 	const value = String( html || '' );
 
-	if ( value.includes( '{icon}' ) ) {
-		return true;
+	if ( /<h[1-6][^>]*>/i.test( value ) ) {
+		return false;
 	}
 
-	if ( /<p>\s*<img[^>]*form-message-icon[^>]*>\s*<\/p>/i.test( value ) ) {
-		return true;
+	const paragraphs = value.match( /<p\b[^>]*>[\s\S]*?<\/p>/gi ) || [];
+	let textParagraphCount = 0;
+
+	for ( const paragraph of paragraphs ) {
+		const textOnly = paragraph
+			.replace( /<img[^>]*form-message-icon[^>]*\s*\/?>/gi, '' )
+			.replace( /<br\s*\/?>/gi, ' ' )
+			.replace( /<[^>]+>/g, '' )
+			.trim();
+
+		if ( textOnly ) {
+			textParagraphCount += 1;
+		}
 	}
 
-	return ( value.match( /<p\b/gi ) || [] ).length > 1;
+	return textParagraphCount > 1;
 };
 
-const ensureSuccessBannerStackedClass = ( html ) => {
+const stripInlineUnfriendlyStackedClass = ( html ) => {
 	const value = String( html || '' );
 
-	if (
-		value.includes( 'gutena-forms-success-banner--stacked' ) ||
-		value.includes( 'gutena-forms-success-banner--rich' )
-	) {
+	if ( successMessageUsesStackedLayout( value ) ) {
 		return value;
 	}
 
-	return value.replace(
-		'gutena-forms-success-banner"',
-		'gutena-forms-success-banner gutena-forms-success-banner--stacked"'
-	);
+	return value.replace( /\s*gutena-forms-success-banner--stacked\b/g, '' );
 };
 
 export const normalizeSuccessMessageHtml = ( html, { allowFallback = true } = {} ) => {
 	const trimmed = String( html || '' ).trim();
-	const hadIconToken = trimmed.includes( '{icon}' );
 
 	if ( ! trimmed ) {
 		if ( ! allowFallback ) {
@@ -194,7 +198,7 @@ export const normalizeSuccessMessageHtml = ( html, { allowFallback = true } = {}
 	}
 
 	if ( trimmed.includes( 'gutena-forms-success-banner' ) ) {
-		return ensureSuccessBannerStackedClass(
+		return stripInlineUnfriendlyStackedClass(
 			replaceSuccessIconMergeTag( trimmed )
 		);
 	}
@@ -223,8 +227,7 @@ export const normalizeSuccessMessageHtml = ( html, { allowFallback = true } = {}
 	}
 
 	const hasHeading = /<h[1-6][^>]*>/i.test( inner );
-	const usesStacked =
-		hadIconToken || successMessageUsesStackedLayout( inner );
+	const usesStacked = successMessageUsesStackedLayout( inner );
 	let bannerClass = 'gutena-forms-success-banner';
 	let content = inner;
 
@@ -579,11 +582,13 @@ export const sanitizeConfirmation = ( confirmation = {}, pageRecords = [] ) => {
 		'reset' === sanitized.afterSubmit ? 'reset' : 'hide';
 	sanitized.redirectType =
 		'custom_url' === sanitized.redirectType ? 'custom_url' : 'page';
-	sanitized.successMessage = sanitizeNotificationHtml(
-		sanitized.successMessage || ''
+	sanitized.successMessage = normalizeSuccessMessageHtml(
+		sanitizeNotificationHtml( sanitized.successMessage || '' ),
+		{ allowFallback: false }
 	);
-	sanitized.errorMessage = sanitizeNotificationHtml(
-		sanitized.errorMessage || ''
+	sanitized.errorMessage = normalizeErrorMessageHtml(
+		sanitizeNotificationHtml( sanitized.errorMessage || '' ),
+		{ allowFallback: false }
 	);
 	sanitized.redirectPageId = parseInt( sanitized.redirectPageId, 10 ) || 0;
 

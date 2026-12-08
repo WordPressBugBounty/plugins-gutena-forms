@@ -186,9 +186,12 @@ if ( ! class_exists( 'Gutena_Forms_Submit_Form_Handler' ) ) :
 			}
 
 			wp_send_json(
-				array(
-					'status'  => 'Success',
-					'message' => __( 'success', 'gutena-forms' ),
+				apply_filters(
+					'gutena_forms_submit_response',
+					array(
+						'status'  => 'Success',
+						'message' => __( 'success', 'gutena-forms' ),
+					)
 				)
 			);
 		}

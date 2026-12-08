@@ -3,8 +3,8 @@ Contributors:      wpexpertsio
 Tags:              contact form, custom form, forms, form builder, WordPress form plugin
 Requires at least: 6.5
 Requires PHP:      5.6
-Tested up to:      7.1
-Stable tag:        2.2.0
+Tested up to:      7.2
+Stable tag:        2.3.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,7 @@ Gutena Forms Pro gives you everything you need to manage advanced form workflows
   * **Hidden Field**: Store extra form data with hidden fields.
   * **Password Field**: Securely collect passwords with a masked input field.
   * **Step Break**: Create multi-step forms to organize long forms into separate steps.
+* **Advanced WordPress Quiz Builder**: Turn your WordPress forms into interactive online quizzes, knowledge tests, and assessments—all within the Gutenberg form editor. Enable Quiz Mode on supported fields, define correct answers, configure Standard or Advanced Scoring, assign points to individual answer options, and evaluate submissions using Pass/Fail or Letter Grades. Customize quiz result displays and shuffle questions and answers to create engaging, dynamic quiz experiences without requiring a separate quiz plugin.
 * Database entries
 * Entry management dashboard
 * Weekly form report pro
@@ -217,10 +218,14 @@ You can securely connect your forms to AI tools like Claude, Cursor, ChatGPT, an
 Break long forms into smaller, easier-to-follow steps with the Step Break field in Gutena Forms Pro. Add Step Break fields wherever you want a new step to begin, then customize step titles, progress indicators, and navigation buttons.
 Multi-step forms are useful for registration forms, booking forms, surveys, applications, and other forms that need several sections. Users can move between steps with Next and Back buttons instead of seeing every field at once.
 
+✅ **Reason 14: Build Interactive WordPress Quizzes with Gutena Forms Pro**
+
+Turn your WordPress forms into interactive quizzes with Gutena Forms Pro. Enable Quiz Mode on supported form fields, define correct answers, and configure standard or advanced scoring to evaluate quiz submissions. Choose between Pass/Fail and Letter Grade grading methods, customize result display settings, and configure question and answer shuffling. 
+Whether you're creating educational quizzes, knowledge tests, or interactive assessments, Gutena Forms Pro gives you the tools to build and manage quizzes directly inside WordPress.
 
 
 
-###⚡Real World Use Cases of Gutena Forms
+### ⚡ Real World Use Cases of Gutena Forms
 
 Use Gutena Forms for any form-building need, including:
 
@@ -240,7 +245,9 @@ Use Gutena Forms for any form-building need, including:
 
 * [Job application forms](https://gutenaforms.com/forms-block#enquiry-form)
 
-Gutena Forms works perfectly as a WordPress contact form plugin, WordPress booking form plugin, WordPress enquiry form plugin, and more.
+* [Interactive quizzes and knowledge assessments](https://gutenaforms.com/forms-block#quizzes-knowleadgeassesment)
+
+Gutena Forms works perfectly as a WordPress contact form plugin, WordPress booking form plugin, WordPress enquiry form plugin, quiz form plugin, and more.
 
 
 ###⚡Other Blocks From Gutena (Fully Compatible)
@@ -324,6 +331,14 @@ Yes, Gutena Forms Pro stores all form entries in a secure database inside your W
 
 In the Pro version, you can add Entry Notes to any submission to track customer details, follow-ups, and internal updates.
 
+= Can I create quizzes with Gutena Forms? =
+
+Yes! [Gutena Forms Pro](https://gutenaforms.com/pricing/?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_id=readme&utm_content=link-FAQs) includes a powerful WordPress Quiz Builder that lets you turn your forms into interactive online quizzes, knowledge tests, and assessments directly inside the Gutenberg block editor. You can enable Quiz Mode on supported fields, define correct answers, and configure Standard Scoring or Advanced Scoring to assign points to answers. Gutena Forms also supports Pass/Fail and Letter Grade grading, customizable quiz result displays, and question and answer shuffling. Whether you want to create educational quizzes, knowledge assessments, or scored questionnaires, Gutena Forms Pro makes it easy to build engaging WordPress quizzes without installing a separate quiz plugin.
+
+= Can I customize quiz scoring and grading in Gutena Forms? =
+
+Yes. [Gutena Forms Pro](https://gutenaforms.com/pricing/?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_id=readme&utm_content=link-FAQs) offers flexible quiz scoring and grading options. You can use Standard Scoring with predefined scores for correct and incorrect answers or Advanced Scoring to assign different points to individual answer options. You can also choose between Pass/Fail and Letter Grade grading methods, configure quiz result displays, and shuffle questions and answers to create a more dynamic online quiz experience.
+
 = Does Gutena Forms allow file uploads? =
 
 Yes, Gutena Forms Pro includes a File Upload field that allows users to upload documents, images, or other files through your forms.
@@ -389,12 +404,14 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 
 
-== Upgrade Notice ==
-
-= 2.2.0 =
-Update to Gutena Forms 2.2.0 to access the latest form import/export, REST API, email notification, and form confirmation improvements.
+= 2.3.0 =
+Update to Gutena Forms 2.3.0 to explore more improved user experience.
 
 == Changelog ==
+= 2.3.0 - Dec 7, 2026 =
+* Improvement – Two-column form layout responsiveness across themes.
+* Security – Fixed a stored Cross-Site Scripting (XSS) issue in the Form block's form name, reported by Patchstack.
+
 = 2.2.0 - Nov 11, 2026 =
 * NEW - Added Import and Export tools to import Gutena Forms from JSON and export forms and entries in JSON, CSV, XLSX, and PDF formats.
 * NEW - Added a REST API enable/disable option in Gutena Forms settings.

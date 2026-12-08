@@ -1,9 +1,15 @@
 
 
-const GutenaFormsTable = ( { children, headers, data, name, emptyMessage } ) => {
+const GutenaFormsTable = ( { children, headers, data, name, emptyMessage, tourPlaceholderRow = null } ) => {
+
+	const tourTableTarget = 'entries' === name ? 'entries-table' : null;
 
 	return (
-		<div className={ 'gutena-forms__table' } id={ `gutena-forms__${ name }-table` }>
+		<div
+			className={ 'gutena-forms__table' }
+			id={ `gutena-forms__${ name }-table` }
+			{ ...( tourTableTarget ? { 'data-tour': tourTableTarget } : {} ) }
+		>
 			<table
 				className={ 'gutena-forms__table-wrapper' }
 				cellPadding={ 0 }
@@ -11,7 +17,7 @@ const GutenaFormsTable = ( { children, headers, data, name, emptyMessage } ) => 
 			>
 				<thead>
 				{
-					children && children.customHeader ? children.header( headers ) : (
+					children && typeof children.header === 'function' ? children.header( headers ) : (
 						<tr>
 							{ headers.map( ( header, index ) => {
 
@@ -34,30 +40,54 @@ const GutenaFormsTable = ( { children, headers, data, name, emptyMessage } ) => 
 
 				<tbody>
 				{
-					data && data.length > 0 ? data.map( ( row, index ) => {
+					tourPlaceholderRow && (
+						<tr
+							className="gutena-forms-tour__entries-placeholder-row"
+							data-tour="entries-row-placeholder"
+						>
+							{ headers.map( ( header, headerIndex ) => {
+								const placeholderValue = tourPlaceholderRow[ header.key ];
 
-						return (
-							<tr
-								key={ index }
-							>
-								{ headers.map( ( header, index ) => {
-									let Element = children && children.body && children.body[ header.key ];
+								return (
+									<td
+										key={ `tour-placeholder-${ headerIndex }` }
+										style={ { width: header.width ? header.width : 'auto' } }
+									>
+										{ placeholderValue || '' }
+									</td>
+								);
+							} ) }
+						</tr>
+					)
+				}
+				{
+					data && data.length ? (
+						data.map( ( row, index ) => {
 
-									return (
-										<td
-											key={ index }
-											style={ { width: header.width ? header.width : 'auto' } }
-										>
-											{
-												Element ? Element( { row, index, header } ) : (
-													row[ header.key ] ? row[ header.key ] : <span style={{ textDecoration: "underline", color: '#ef5555' }}>Field not found</span>
-												) }
-										</td>
-									);
-								} ) }
-							</tr>
-						);
-					} ) : (
+							return (
+								<tr
+									key={ index }
+									{ ...( tourTableTarget && 0 === index ? { 'data-tour': 'entries-row' } : {} ) }
+								>
+									{ headers.map( ( header, index ) => {
+										let Element = children && children.body && children.body[ header.key ];
+
+										return (
+											<td
+												key={ index }
+												style={ { width: header.width ? header.width : 'auto' } }
+											>
+												{
+													Element ? Element( { row, index, header } ) : (
+														row[ header.key ] ? row[ header.key ] : <span style={{ textDecoration: "underline", color: '#ef5555' }}>Field not found</span>
+													) }
+											</td>
+										);
+									} ) }
+								</tr>
+							);
+						} )
+					) : (
 						<tr>
 							<td colSpan={ headers.length } className={ 'gutena-forms__table-empty-state' }>
 								{ emptyMessage || 'No records found.' }

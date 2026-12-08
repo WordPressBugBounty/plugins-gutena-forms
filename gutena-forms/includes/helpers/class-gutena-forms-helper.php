@@ -274,6 +274,8 @@ if ( ! class_exists( 'Gutena_Forms_Helper' ) ) :
 								)
 							)
 						);
+					} elseif ( is_bool( $value ) ) {
+						$array_to_sanitize[ $key ] = $value;
 					} else {
 						$array_to_sanitize[ $key ] = true === $textarea_sanitize ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 					}

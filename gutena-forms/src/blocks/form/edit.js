@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { get } from 'lodash';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 import {
 	gfIsEmpty,
 	getInnerBlocksbyNameAttr,
@@ -15,8 +15,10 @@ import {
 	PanelColorSettings,
 	FontSizePicker,
 	__experimentalFontFamilyControl as FontFamilyControl,
+	__experimentalSpacingSizesControl as SpacingSizesControl,
 	useSettings,
 } from '@wordpress/block-editor';
+import { store as coreStore } from '@wordpress/core-data';
 import { store as editorStore } from '@wordpress/editor';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
@@ -25,6 +27,7 @@ import {
 	TextControl,
 	ToggleControl,
 	RangeControl,
+	SelectControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
@@ -59,6 +62,23 @@ import {
  * https://developer.wordpress.org/block-editor/reference-guides/packages/packages-block-editor/#usesetting
  */
 
+/**
+ * Read the active product-tour step from the editor URL.
+ *
+ * @returns {number|null}
+ */
+const getTourStepFromQuery = () => {
+	const params = new URLSearchParams( window.location.search );
+
+	if ( ! params.has( 'gf_tour_step' ) ) {
+		return null;
+	}
+
+	const parsed = parseInt( params.get( 'gf_tour_step' ), 10 );
+
+	return Number.isNaN( parsed ) ? null : parsed;
+};
+
 const Placeholder = ( { clientId, name, setAttributes } ) => {
 	const { blockType, defaultVariation, variations } = useSelect(
 		( select ) => {
@@ -78,6 +98,41 @@ const Placeholder = ( { clientId, name, setAttributes } ) => {
 	);
 	const { replaceInnerBlocks } = useDispatch( blockEditorStore );
 	const blockProps = useBlockProps();
+	const tourLayoutAppliedRef = useRef( false );
+
+	useEffect( () => {
+		const tourStep = getTourStepFromQuery();
+
+		if (
+			tourLayoutAppliedRef.current ||
+			tourStep === null ||
+			tourStep < 8 ||
+			! defaultVariation
+		) {
+			return;
+		}
+
+		tourLayoutAppliedRef.current = true;
+
+		if ( defaultVariation.attributes ) {
+			setAttributes( defaultVariation.attributes );
+		}
+
+		if ( defaultVariation.innerBlocks ) {
+			replaceInnerBlocks(
+				clientId,
+				createBlocksFromInnerBlocksTemplate(
+					defaultVariation.innerBlocks
+				),
+				true
+			);
+		}
+	}, [
+		clientId,
+		defaultVariation,
+		replaceInnerBlocks,
+		setAttributes,
+	] );
 
 	// renaming the button from skip to 'Use Default'
 	useEffect( () => {
@@ -121,7 +176,7 @@ const Placeholder = ( { clientId, name, setAttributes } ) => {
 	}, [ variations ] );
 
 	return (
-		<div { ...blockProps }>
+		<div { ...blockProps } data-tour="layout-picker">
 			<__experimentalBlockVariationPicker
 				icon={ get( blockType, [ 'icon', 'src' ] ) }
 				label={ get( blockType, [ 'title' ] ) }
@@ -148,7 +203,7 @@ const Placeholder = ( { clientId, name, setAttributes } ) => {
 
 export default function Edit( props ) {
 	//props
-	const { attributes, setAttributes, clientId } = props;
+	const { attributes, setAttributes, isSelected, clientId } = props;
 
 	//Attributes
 	const {
@@ -290,7 +345,7 @@ export default function Edit( props ) {
 
 	const [ fontFamilies ] = useSettings( 'typography.fontFamilies' );
 	const fontFamiliesList = getFontFamiliesList( fontFamilies );
-	const hasfontFamilies = 0 < fontFamiliesList.length;
+	const hasfontFamilies = fontFamiliesList.length > 0;
 
 	const getEmailFields = () => {
 		let emailOptions = [
@@ -612,6 +667,12 @@ export default function Edit( props ) {
 		[ clientId ]
 	);
 
+	const hasSelectedInnerBlock = useSelect(
+		( select ) =>
+			select( blockEditorStore ).hasSelectedInnerBlock( clientId, true ),
+		[ clientId ]
+	);
+
 	//Check if existing forms block is present
 	const hasExistingFormsBlock = useSelect(
 		( select ) => {
@@ -631,6 +692,34 @@ export default function Edit( props ) {
 		[ clientId ]
 	);
 
+	//Get Author Email
+	const currentUser = useSelect( ( select ) => {
+		return adminEmails === ''
+			? select( coreStore ).getUsers( { who: 'authors' } )
+			: [];
+	}, [] );
+
+	//Set Author Email
+	useEffect( () => {
+		let shouldRunAuthorEmail = true;
+		if ( shouldRunAuthorEmail ) {
+			if (
+				adminEmails === '' &&
+				'undefined' !== typeof currentUser &&
+				null !== currentUser &&
+				'undefined' !== typeof currentUser[ 0 ].email &&
+				null !== currentUser[ 0 ].email
+			) {
+				setAttributes( { adminEmails: currentUser[ 0 ].email } );
+			}
+		}
+
+		//cleanup
+		return () => {
+			shouldRunAuthorEmail = false;
+		};
+	}, [ currentUser ] );
+
 	//Template
 	const TEMPLATE =
 		gfIsEmpty( variations ) || gfIsEmpty( variations[ 0 ].innerBlocks )
@@ -647,6 +736,34 @@ export default function Edit( props ) {
 					],
 			  ]
 			: variations[ 0 ].innerBlocks;
+
+	const getSpacingCssValue = ( value ) => {
+		if ( gfIsEmpty( value ) && value !== '0' && value !== 0 ) {
+			return '';
+		}
+
+		if ( value === '0' || value === 0 ) {
+			return '0';
+		}
+
+		const presetMatch = String( value ).match( /var:preset\|spacing\|(.+)/ );
+		if ( presetMatch ) {
+			return `var(--wp--preset--spacing--${ presetMatch[ 1 ] })`;
+		}
+
+		return value;
+	};
+
+	const getBlockPaddingCss = () => {
+		const padding = style?.spacing?.padding || {};
+
+		return [ 'top', 'right', 'bottom', 'left' ]
+			.map( ( side ) => {
+				const value = getSpacingCssValue( padding[ side ] );
+				return value !== '' ? `padding-${ side }:${ value };` : '';
+			} )
+			.join( '' );
+	};
 
 	//Form Styles : local css variable for forms inner blocks styles
 	useEffect( () => {
@@ -774,11 +891,15 @@ export default function Edit( props ) {
 				};
 			}
 
+			.${ formNameClass() } .gutena-forms-content-wrapper {
+				${ getBlockPaddingCss() }
+			}
+
 
 			${
 				gfIsEmpty( style?.spacing?.blockGap )
 					? ''
-					: `.editor-styles-wrapper .${ formNameClass() } > .block-editor-inner-blocks > .block-editor-block-list__layout > * + * {
+					: `.editor-styles-wrapper .${ formNameClass() } .gutena-forms-content-wrapper > .block-editor-inner-blocks > .block-editor-block-list__layout > * + * {
 						margin-block-start: ${ style?.spacing?.blockGap };
 						margin-block-end: 0;
 					}
@@ -909,6 +1030,70 @@ export default function Edit( props ) {
 		className: formClasses,
 	} );
 
+	const blockPadding = style?.spacing?.padding || {};
+	const spacingControlValues = {
+		top: blockPadding.top,
+		right: blockPadding.right,
+		bottom: blockPadding.bottom,
+		left: blockPadding.left,
+	};
+
+	const setBlockPadding = ( partialPadding ) => {
+		const nextPadding = { ...blockPadding };
+
+		Object.entries( partialPadding ).forEach( ( [ key, value ] ) => {
+			if (
+				value === undefined ||
+				value === null ||
+				value === ''
+			) {
+				delete nextPadding[ key ];
+			} else {
+				nextPadding[ key ] = value;
+			}
+		} );
+
+		const nextSpacing = { ...( style?.spacing || {} ) };
+		if ( Object.keys( nextPadding ).length ) {
+			nextSpacing.padding = nextPadding;
+		} else {
+			delete nextSpacing.padding;
+		}
+
+		const nextStyle = { ...( style || {} ) };
+		if ( Object.keys( nextSpacing ).length ) {
+			nextStyle.spacing = nextSpacing;
+		} else {
+			delete nextStyle.spacing;
+		}
+
+		setAttributes( {
+			style: Object.keys( nextStyle ).length ? nextStyle : undefined,
+		} );
+	};
+
+	const onHorizontalPaddingChange = ( nextValues ) => {
+		setBlockPadding( {
+			left: nextValues.left,
+			right: nextValues.right,
+		} );
+	};
+
+	const onVerticalPaddingChange = ( nextValues ) => {
+		setBlockPadding( {
+			top: nextValues.top,
+			bottom: nextValues.bottom,
+		} );
+	};
+
+	const renderAppender = () => {
+		if ( isSelected && ! hasSelectedInnerBlock ) {
+			return <InnerBlocks.ButtonBlockAppender />;
+		}
+	};
+
+	const tourStep = getTourStepFromQuery();
+	const isReuseTourStep = tourStep === 10;
 	let showFormNameField = isGutenaFormsPostType ? { display: 'none' } : {};
 
 	const formConfirmationLegacyAttrs = {
@@ -928,6 +1113,7 @@ export default function Edit( props ) {
 			<style>{ formStyle }</style>
 			{ ! hasExistingFormsBlock && (
 				<InspectorControls>
+					<div data-tour="editor-settings" className="gutena-forms-tour__editor-settings">
 					<PanelBody title="Form settings" initialOpen={ true }>
 						<TextControl
 							label={ __( 'Form name', 'gutena-forms' ) }
@@ -954,6 +1140,28 @@ export default function Edit( props ) {
 							onChange={ ( showLabel ) =>
 								setAttributes( { showLabel } )
 							}
+						/>
+						<SpacingSizesControl
+							label={ __(
+								'Horizontal Padding (Left & Right)',
+								'gutena-forms'
+							) }
+							values={ spacingControlValues }
+							sides={ [ 'left', 'right' ] }
+							onChange={ onHorizontalPaddingChange }
+							minimumCustomValue={ 0 }
+							showSideInLabel={ false }
+						/>
+						<SpacingSizesControl
+							label={ __(
+								'Vertical Padding (Top & Bottom)',
+								'gutena-forms'
+							) }
+							values={ spacingControlValues }
+							sides={ [ 'top', 'bottom' ] }
+							onChange={ onVerticalPaddingChange }
+							minimumCustomValue={ 0 }
+							showSideInLabel={ false }
 						/>
 						<p>
 							<span className="block-editor-block-card__title">
@@ -1423,6 +1631,21 @@ export default function Edit( props ) {
 					setAttributes={ setAttributes }
 					messages={ messages }
 				/>
+
+					<PanelBody
+						title={ __( 'Reuse on Pages', 'gutena-forms' ) }
+						initialOpen={ isReuseTourStep }
+					>
+						<div data-tour="reuse-on-pages">
+							<p>
+								{ __(
+									'To show this form on a page or post, add the Existing Forms block in the page editor and select this saved form from the block settings.',
+									'gutena-forms'
+								) }
+							</p>
+						</div>
+					</PanelBody>
+					</div>
 				</InspectorControls>
 			) }
 			{ hasInnerBlocks ? (
@@ -1431,11 +1654,12 @@ export default function Edit( props ) {
 					encType="multipart/form-data"
 					{ ...blockProps }
 				>
-					<div style={ { padding: '0 15px' } }>
-						<input type="hidden" name="formid" value={ formID } />
+					<input type="hidden" name="formid" value={ formID } />
+					<div className="gutena-forms-content-wrapper" data-tour="editor-canvas">
 						<InnerBlocks
 							template={ TEMPLATE }
 							allowedBlocks={ ALLOWED_BLOCKS }
+							renderAppender={ renderAppender }
 						/>
 					</div>
 				</form>

@@ -67,16 +67,20 @@
 }
 
 .gutena-forms-error-message {
+	align-items: center;
 	background: #ffd3d3;
 	border-radius: 5px;
 	color: #1e1e1e;
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 8px;
+	justify-content: flex-start;
 	padding: 12px;
 	text-align: left;
 
 	.form-message-icon {
-		display: block;
+		flex-shrink: 0;
 		height: 16px;
-		margin-bottom: 8px;
 		width: 16px;
 	}
 

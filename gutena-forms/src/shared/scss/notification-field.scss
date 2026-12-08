@@ -21,6 +21,12 @@ $gf-nf-warning-border: #f79808;
 	text-transform: none;
 }
 
+.gutena-forms-notification-field__select {
+	color: #1E1E1E !important;
+	font-size: 12px !important;
+	font-weight: 400 !important;
+}
+
 .gutena-forms-notification-field__required {
 	color: $gf-nf-danger;
 }

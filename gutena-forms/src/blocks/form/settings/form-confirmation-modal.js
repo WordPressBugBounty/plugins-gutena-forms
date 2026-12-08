@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { createPortal, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 import FormConfirmationFieldControl from './components/form-confirmation-field-control';
@@ -150,7 +150,7 @@ const FormConfirmationModal = ( {
 		onSave( sanitizeConfirmation( draft, pages ) );
 	};
 
-	return (
+	return createPortal(
 		<div
 			className="gutena-forms-form-confirmation-modal"
 			role="dialog"
@@ -315,7 +315,8 @@ const FormConfirmationModal = ( {
 					</Button>
 				</div>
 			</div>
-		</div>
+		</div>,
+		document.body
 	);
 };
 

@@ -14,7 +14,9 @@ export default function save( props ) {
 		<form method="post" encType="multipart/form-data" { ...blockProps }>
 			{ formStyle ? <style>{ formStyle }</style> : null }
 			<input type="hidden" name="formid" value={ formID } />
-			<InnerBlocks.Content />
+			<div className="gutena-forms-content-wrapper">
+				<InnerBlocks.Content />
+			</div>
 		</form>
 	);
 }

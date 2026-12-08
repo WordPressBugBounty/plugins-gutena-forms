@@ -1354,14 +1354,16 @@
 
           .value {
             text-align: left;
-            width: 80%;
+            width: 75%;
             word-break: break-word;
           }
 
           .label {
-            width: 20%;
-            text-align: left;
             font-weight: 600;
+            text-align: left;
+            width: 25%;
+            font-size: 14px;
+            padding: 10px;
           }
         }
       }

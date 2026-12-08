@@ -1,4 +1,4 @@
-import { useEffect, useState } from '@wordpress/element';
+import { createPortal, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, ToggleControl } from '@wordpress/components';
 import { close } from '@wordpress/icons';
@@ -122,7 +122,7 @@ const EmailNotificationsModal = ( {
 
 	const isDetailView = !! editingNotification;
 
-	return (
+	return createPortal(
 		<div
 			className={ `gutena-forms-email-notifications-modal${
 				isDetailView ? ' is-detail-view' : ''
@@ -312,7 +312,8 @@ const EmailNotificationsModal = ( {
 					) }
 				</div>
 			</div>
-		</div>
+		</div>,
+		document.body
 	);
 };
 
